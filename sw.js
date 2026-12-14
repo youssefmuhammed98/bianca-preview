@@ -9,7 +9,7 @@
  * Bump VERSION whenever index.html, the assets or this list change. That is the
  * only cache invalidation mechanism, and it is deliberate: no build step.
  */
-const VERSION = 'v16';
+const VERSION = 'v18';
 const CACHE = 'bianca-' + VERSION;
 const ASSETS = [
   './',
@@ -31,10 +31,29 @@ const ASSETS = [
   './assets/icons/icon-512.png'
 ];
 
+// Every precache entry comes from the network, never from the HTTP cache.
+// Without this, a first load right after a deploy copies the previous version
+// out of the browser's HTTP cache into the new cache, and that stale copy then
+// survives every reload. 'reload' forces a revalidation with the host, so the
+// bytes that land in the cache are the ones the server has now.
+function freshFetch(url) {
+  return fetch(new Request(new URL(url, self.location.href).href, {
+    cache: 'reload',
+    credentials: 'same-origin'
+  }));
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE)
-      .then((cache) => cache.addAll(ASSETS))
+      .then((cache) => Promise.all(ASSETS.map((url) =>
+        freshFetch(url).then((response) => {
+          if (!response || !response.ok) {
+            throw new Error('precache failed: ' + url + ' (' + (response && response.status) + ')');
+          }
+          return cache.put(url, response);
+        })
+      )))
       .then(() => self.skipWaiting())
   );
 });

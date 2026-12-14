@@ -70,7 +70,10 @@
       ct: [],
       // exactly what the user typed when it could not be read as a number:
       // kept, shown again with its error, never turned into a different number
-      raw: { gross: '', zusatz: '', ctMonths: '', ctNotice: '' }
+      raw: { gross: '', zusatz: '', ctMonths: '', ctNotice: '' },
+      // the last text typed in a numeric field, so a reload shows it in the
+      // app's number format instead of a bare 1234,5
+      txt: {}
     };
   }
 
@@ -90,6 +93,7 @@
     d.ab = Object.assign(d.ab, o.ab || {});
     d.mj = Object.assign(d.mj, o.mj || {});
     d.raw = Object.assign(d.raw, o.raw || {});
+    d.txt = Object.assign(d.txt, o.txt || {});
     d.ct = Array.isArray(o.ct) ? o.ct : [];
     // older rows could be saved with "-" as the name; give them a real label, drop nothing
     d.ct.forEach(function (c, i) {
@@ -158,6 +162,30 @@
     var n = core.parseNum(v);
     if (!isFinite(n)) return '';
     return String(Math.round(n * 10000) / 10000).replace('.', ',');
+  }
+  // A number the way the rest of the app shows it: thousands dots, a comma before
+  // the decimals. The decimals are the ones that were typed, so 3500 reads 3.500
+  // and 1.234,50 keeps its two places.
+  function fmtTyped(text) {
+    var s = String(text == null ? '' : text).trim();
+    if (!s) return '';
+    var n = core.parseNum(s);
+    if (!isFinite(n)) return s;
+    var dec = 0;
+    var m = s.match(/,([0-9]+)$/);
+    if (m) dec = m[1].length;
+    else {
+      m = s.match(/\.([0-9]+)$/);
+      if (m && !/^[0-9]{1,3}\.[0-9]{3}$/.test(s.replace(/[^0-9.]/g, ''))) dec = m[1].length;
+    }
+    if (dec > 4) dec = 4;
+    return n.toLocaleString(NUM_LOCALE[S.lang], { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
+  // What a numeric field shows when it is not being edited: the unreadable text
+  // exactly as it was typed, otherwise the last typed text in that format.
+  function fval(key, v) {
+    if (S.raw && S.raw[key]) return S.raw[key];
+    return fmtTyped((S.txt && S.txt[key]) || ival(v));
   }
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -333,9 +361,29 @@
     if (!k) return;
     var parts = k.split('.'), obj = S;
     for (var i = 0; i < parts.length - 1; i++) { obj[parts[i]] = obj[parts[i]] || {}; obj = obj[parts[i]]; }
-    obj[parts[parts.length - 1]] = ev.target.type === 'checkbox' ? ev.target.checked : ev.target.value;
+    var numEl = ev.target.dataset && ('num' in ev.target.dataset);
+    obj[parts[parts.length - 1]] = ev.target.type === 'checkbox' ? ev.target.checked
+      : (numEl ? fmtTyped(ev.target.value) : ev.target.value);
     save(); render();
   });
+
+  // Numeric fields: what is typed stays exactly as typed while the field has
+  // focus, and shows the app's number format once it is left. Text that cannot
+  // be read as a number is never touched here; it stays as typed with its error.
+  document.addEventListener('input', function (ev) {
+    var el = ev.target;
+    if (!el || !el.dataset || !('num' in el.dataset) || !el.id) return;
+    S.txt[el.id] = el.value;
+  }, true);
+  document.addEventListener('blur', function (ev) {
+    var el = ev.target;
+    if (!el || !el.dataset || !('num' in el.dataset) || !el.id) return;
+    if (S.raw && S.raw[el.id]) return;
+    var f = fmtTyped(el.value);
+    if (f !== el.value) el.value = f;
+    if (f) S.txt[el.id] = f;
+    save();
+  }, true);
 
   document.addEventListener('click', function (ev) {
     var del = ev.target.closest && ev.target.closest('[data-ctdel]');
@@ -419,7 +467,7 @@
 
         '<div class="card">' +
           '<label class="field"><span class="field-label">' + esc(t('salary.gross')) + '</span>' +
-            '<div class="money-input"><input data-num id="gross" type="text" inputmode="decimal" value="' + esc(S.raw.gross || ival(S.salary.gross)) + '"><span class="suffix">€</span></div>' +
+            '<div class="money-input"><input data-num id="gross" type="text" inputmode="decimal" value="' + esc(fval('gross', S.salary.gross)) + '"><span class="suffix">€</span></div>' +
             '<p class="hint fielderr" id="grossErr"' + (S.raw.gross ? '' : ' hidden') + '>' + (S.raw.gross ? esc(t('err.number')) : '') + '</p>' +
           '</label>' +
           '<div class="field"><span class="field-label">' + esc(t('salary.taxclass')) + '</span>' +
@@ -432,7 +480,7 @@
           '<div class="field row"><div><span class="field-label">' + esc(t('salary.kids')) + '</span><p class="hint">' + esc(t('salary.kidsHint')) + '</p></div>' +
             '<div class="stepper"><button type="button" id="kidsMinus" aria-label="−">−</button><span id="kidsValue">' + (Number(S.salary.kids) || 0) + '</span><button type="button" id="kidsPlus" aria-label="+">+</button></div></div>' +
           '<label class="field"><span class="field-label">' + esc(t('salary.zusatz')) + '</span>' +
-            '<div class="money-input small"><input data-num id="zusatz" type="text" inputmode="decimal" value="' + esc(S.raw.zusatz || ival(S.salary.zusatz)) + '"><span class="suffix">%</span></div>' +
+            '<div class="money-input small"><input data-num id="zusatz" type="text" inputmode="decimal" value="' + esc(fval('zusatz', S.salary.zusatz)) + '"><span class="suffix">%</span></div>' +
             '<p class="hint fielderr" id="zusatzErr"' + (S.raw.zusatz ? '' : ' hidden') + '>' + (S.raw.zusatz ? esc(t('err.number')) : '') + '</p>' +
             '<p class="hint">' + esc(t('salary.zusatzHint')) + '</p></label>' +
         '</div>' +
@@ -868,7 +916,7 @@
         '</div>' +
         '<div class="card">' +
           '<label class="field"><span class="field-label">' + esc(t('month.extra')) + '</span>' +
-            '<div class="money-input small"><input data-num id="extra" type="text" inputmode="decimal" value="' + ival(S.extra) + '"><span class="suffix">€</span></div>' +
+            '<div class="money-input small"><input data-num id="extra" type="text" inputmode="decimal" value="' + esc(fval('extra', S.extra)) + '"><span class="suffix">€</span></div>' +
             '<p class="hint">' + esc(t('month.extraHint')) + '</p></label>' +
           '<p class="hint" style="margin-top:0">' + esc(t('month.incomeLine', { salary: num(m.salaryNet), extra: num(m.extra) })) + '</p>' +
         '</div>' +
@@ -1155,6 +1203,25 @@
   render();
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    // When a new version takes over, load the page once more so the new code
+    // runs now instead of on the next visit. Never on a first visit (no worker
+    // was in charge yet), never twice, and not while a field has the caret.
+    var hadController = !!navigator.serviceWorker.controller;
+    var reloading = false;
+    function reloadOnce() {
+      if (reloading) return;
+      reloading = true;
+      location.reload();
+    }
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadController || reloading) return;
+      var el = document.activeElement;
+      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT')) {
+        el.addEventListener('blur', reloadOnce, { once: true });
+        return;
+      }
+      reloadOnce();
+    });
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js').catch(function () {});
     });
