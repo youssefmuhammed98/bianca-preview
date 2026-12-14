@@ -590,6 +590,12 @@
 
   /* ---------------- tools hub ---------------- */
 
+  // the same drawn icons the menu uses, from the one icon set in tools2.js
+  function hubIcon(name) {
+    var ui = window.AUSKOMMEN_T2UI;
+    return ui && ui.icon ? ui.icon(name) : '';
+  }
+
   function renderTools(ctx) {
     var lang = ctx.lang, t2 = function (k, v) { return t(lang, k, v); };
     return '<section class="screen is-active">' +
@@ -598,19 +604,19 @@
         '<p class="hint" style="margin-top:0">' + esc(t2('toolsSub')) + '</p>' +
       '</div>' +
       '<button class="toolcard" data-go="nebenkosten">' +
-        '<span class="ticon">§</span>' +
+        '<span class="ticon">' + hubIcon('nebenkosten') + '</span>' +
         '<span class="tbody"><span class="tname">' + esc(t2('nbName')) + '</span>' +
         '<span class="ttag">' + esc(t2('nbTag')) + '</span></span>' +
         '<span class="chev">›</span>' +
       '</button>' +
       '<button class="toolcard" data-go="pension">' +
-        '<span class="ticon">€</span>' +
+        '<span class="ticon">' + hubIcon('pension') + '</span>' +
         '<span class="tbody"><span class="tname">' + esc(t2('rvName')) + '</span>' +
         '<span class="ttag">' + esc(t2('rvTag')) + '</span></span>' +
         '<span class="chev">›</span>' +
       '</button>' +
       '<button class="toolcard" data-go="tax">' +
-        '<span class="ticon">\u00a7\u20ac</span>' +
+        '<span class="ticon">' + hubIcon('tax') + '</span>' +
         '<span class="tbody"><span class="tname">' + esc(t2('taxName')) + '</span>' +
         '<span class="ttag">' + esc(t2('taxTag')) + '</span></span>' +
         '<span class="chev">\u203a</span>' +

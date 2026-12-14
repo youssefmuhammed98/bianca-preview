@@ -9,7 +9,7 @@
  * Bump VERSION whenever index.html, the assets or this list change. That is the
  * only cache invalidation mechanism, and it is deliberate: no build step.
  */
-const VERSION = 'v12';
+const VERSION = 'v13';
 const CACHE = 'bianca-' + VERSION;
 const ASSETS = [
   './',

@@ -457,6 +457,7 @@
     renderMinijob: renderMinijob,
     renderVertraege: renderVertraege,
     deadlineCard: deadlineCard,
+    icon: function (name) { return MI[name] || ''; },
     elterngeld: elterngeld,
     abfindung: abfindung,
     nextDeadline: nextDeadline,
