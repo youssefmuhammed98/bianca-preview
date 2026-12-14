@@ -8,6 +8,7 @@ window.AUSKOMMEN_T2 = {
     elSub: 'Das Elterngeld hängt am Netto der zwölf Monate vor der Geburt, nicht am Brutto.',
     srcBEEG2: '\u00a7 2 BEEG \u2197', srcBEEG4a: '\u00a7 4a BEEG \u2197',
     elCap: 'begrenzt auf {amount}', elFloor: 'mindestens {amount}',
+    errNumber: 'Bitte eine Zahl eintragen, zum Beispiel 2,9 oder 1.234,50.',
     elNeed: 'Tragen Sie zuerst das durchschnittliche Netto ein. Ohne Einkommen gibt es keinen Satz und keinen Betrag.',
     elNet: 'Durchschnittliches Netto der letzten 12 Monate',
     elSib: 'Geschwisterbonus (Kind unter 3 oder drei unter 6)',
@@ -53,6 +54,7 @@ window.AUSKOMMEN_T2 = {
     groupNav: 'الأقسام الثلاثة', groupTools: 'الأدوات', groupLaw: 'القانون والمصادر',
     srcBEEG2: 'المادة \u00a7 2 BEEG \u2197', srcBEEG4a: 'المادة \u00a7 4a BEEG \u2197',
     elCap: 'بحد أقصى {amount}', elFloor: 'بحد أدنى {amount}',
+    errNumber: 'اكتب رقم صحيح، مثل 2,9 أو 1.234,50.',
     more: 'كل الأدوات في القائمة',
     elName: 'بدل الوالدين (Elterngeld)', elTag: 'ما يصل بعد الولادة',
     elSub: 'البدل يُحسب على صافي الاثني عشر شهرًا قبل الولادة، لا على الإجمالي.',
@@ -100,6 +102,7 @@ window.AUSKOMMEN_T2 = {
   en: {
     langTitle: 'Language', menu: 'All sections', menuSub: 'Every screen and every tool in one place.', close: 'Close',
     groupNav: 'The three sections', groupTools: 'Tools', groupLaw: 'Law and sources',
+    errNumber: 'Enter a number, for example 2,9 or 1.234,50.',
     more: 'All tools in the menu',
     elName: 'Parental allowance', elTag: 'What arrives after the birth',
     elSub: 'Elterngeld follows the net of the twelve months before the birth, not the gross.',

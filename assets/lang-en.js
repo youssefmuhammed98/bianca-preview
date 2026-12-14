@@ -19,6 +19,7 @@ window.AUSKOMMEN_LANG.en = {
   'salary.churchHint': '8 % in Bavaria and Baden-Württemberg, 9 % elsewhere, of your income tax.',
   'salary.kids': 'Children',
   'salary.kidsHint': 'From the second child the long-term care rate drops 0,25 points per child.',
+  'ct.defaultName': 'Contract',
   'err.percent': 'The rate is between 0 and 10 percent.',
   'err.number': 'Enter a number, for example 2,9 or 1.234,50.',
   'salary.zusatz': 'Health insurer surcharge',

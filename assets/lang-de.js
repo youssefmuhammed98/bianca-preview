@@ -19,6 +19,7 @@ window.AUSKOMMEN_LANG.de = {
   'salary.churchHint': '8 % in Bayern und Baden-Württemberg, sonst 9 % der Lohnsteuer.',
   'salary.kids': 'Kinder',
   'salary.kidsHint': 'Ab dem zweiten Kind sinkt der Pflegeversicherungsbeitrag um 0,25 Punkte je Kind.',
+  'ct.defaultName': 'Vertrag',
   'err.percent': 'Der Satz liegt zwischen 0 und 10 Prozent.',
   'err.number': 'Bitte eine Zahl eintragen, zum Beispiel 2,9 oder 1.234,50.',
   'salary.zusatz': 'Zusatzbeitrag der Krankenkasse',

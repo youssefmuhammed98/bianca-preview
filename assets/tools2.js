@@ -16,6 +16,11 @@
     return (I.en && I.en[k]) || k;
   }
   function fill(s, v) { return String(s).split('{amount}').join(v); }
+  // a field with text that cannot be read gets a message, and no figure is shown
+  function fieldNote(lang, raw) {
+    var bad = String(raw == null ? '' : raw).trim() !== '' && !has(raw);
+    return bad ? '<p class="hint fielderr">' + esc(t(lang, 'errNumber')) + '</p>' : '';
+  }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -173,6 +178,7 @@
           '<p class="hint" style="margin-top:0">' + esc(t(lang, 'elSub')) + '</p>' +
           '<label class="field"><span>' + esc(t(lang, 'elNet')) + '</span>' +
             '<input data-num id="elNet" data-t2="el.net" type="text" inputmode="decimal" value="' + esc(st.net || '') + '"></label>' +
+          fieldNote(lang, st.net) +
           '<p class="hint">' + esc(t(lang, 'elNeed')) + '</p>' +
         '</div>' +
         '<div class="card"><h3>' + esc(t(lang, 'elLimit')) + '</h3>' +
@@ -245,6 +251,7 @@
           '<p class="hint" style="margin-top:0">' + esc(t(lang, 'wnSub')) + '</p>' +
           '<label class="field"><span>' + esc(t(lang, 'wnTarget')) + '</span>' +
             '<input data-num data-t2="wn.target" type="text" inputmode="decimal" value="' + esc(st.target || '') + '"></label>' +
+          fieldNote(lang, st.target) +
           '<p class="hint">' + esc(t(lang, 'wnNeed')) + '</p>' +
         '</div>' +
         '<div class="card"><p class="txlegal">' + esc(t(lang, 'wnNote')) + '</p>' +
@@ -399,6 +406,7 @@
 
   function renderVertraege(ctx) {
     var lang = ctx.lang, state = ctx.state || {};
+    var raw = (state && state.raw) || {};
     var list = state.ct || [];
     var today = todayISO();
     var rows = list.map(function (c) {
@@ -421,8 +429,12 @@
         '<label class="field"><span>' + esc(t(lang, 'ctStart')) + '</span><input id="ctStart" type="date" value="' + today + '"></label>' +
         '<p class="hint ctdateline" id="ctStartHint">' + esc(dateLabel(lang, today)) + '</p>' +
         '<div class="grid2">' +
-          '<label class="field"><span>' + esc(t(lang, 'ctMonths')) + '</span><input data-num inputmode="numeric" id="ctMonths" type="text" value="12"></label>' +
-          '<label class="field"><span>' + esc(t(lang, 'ctNotice')) + '</span><input data-num inputmode="numeric" id="ctNotice" type="text" value="4"></label>' +
+          '<label class="field"><span>' + esc(t(lang, 'ctMonths')) + '</span>' +
+            '<input data-num inputmode="numeric" id="ctMonths" type="text" value="' + esc(raw.ctMonths || '12') + '">' +
+            '<p class="hint fielderr" id="ctMonthsErr"' + (raw.ctMonths ? '' : ' hidden') + '>' + (raw.ctMonths ? esc(t(lang, 'errNumber')) : '') + '</p></label>' +
+          '<label class="field"><span>' + esc(t(lang, 'ctNotice')) + '</span>' +
+            '<input data-num inputmode="numeric" id="ctNotice" type="text" value="' + esc(raw.ctNotice || '4') + '">' +
+            '<p class="hint fielderr" id="ctNoticeErr"' + (raw.ctNotice ? '' : ' hidden') + '>' + (raw.ctNotice ? esc(t(lang, 'errNumber')) : '') + '</p></label>' +
         '</div>' +
         '<label class="chk"><input id="ctAuto" type="checkbox" checked> ' + esc(t(lang, 'ctAuto')) + '</label>' +
         '<label class="field"><span>' + esc(t(lang, 'ctNameLbl')) + '</span><input id="ctName" type="text" maxlength="40" placeholder="' + esc(t(lang, 'ctNamePh')) + '"></label>' +

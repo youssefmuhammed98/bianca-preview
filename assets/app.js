@@ -67,7 +67,10 @@
       wn: { target: '' },
       ab: { amount: '', salary: '' },
       mj: { gross: '' },
-      ct: []
+      ct: [],
+      // exactly what the user typed when it could not be read as a number:
+      // kept, shown again with its error, never turned into a different number
+      raw: { gross: '', zusatz: '', ctMonths: '', ctNotice: '' }
     };
   }
 
@@ -86,7 +89,17 @@
     d.wn = Object.assign(d.wn, o.wn || {});
     d.ab = Object.assign(d.ab, o.ab || {});
     d.mj = Object.assign(d.mj, o.mj || {});
+    d.raw = Object.assign(d.raw, o.raw || {});
     d.ct = Array.isArray(o.ct) ? o.ct : [];
+    // older rows could be saved with "-" as the name; give them a real label, drop nothing
+    d.ct.forEach(function (c, i) {
+      if (!c || typeof c !== 'object') return;
+      var n = String(c.name == null ? '' : c.name).trim();
+      if (n === '' || n === '-') {
+        var lbl = (LANG[d.lang] && LANG[d.lang]['ct.defaultName']) || 'Vertrag';
+        c.name = lbl + ' ' + (i + 1);
+      }
+    });
     return d;
   }
 
@@ -406,8 +419,8 @@
 
         '<div class="card">' +
           '<label class="field"><span class="field-label">' + esc(t('salary.gross')) + '</span>' +
-            '<div class="money-input"><input data-num id="gross" type="text" inputmode="decimal" value="' + ival(S.salary.gross) + '"><span class="suffix">€</span></div>' +
-            '<p class="hint fielderr" id="grossErr" hidden></p>' +
+            '<div class="money-input"><input data-num id="gross" type="text" inputmode="decimal" value="' + esc(S.raw.gross || ival(S.salary.gross)) + '"><span class="suffix">€</span></div>' +
+            '<p class="hint fielderr" id="grossErr"' + (S.raw.gross ? '' : ' hidden') + '>' + (S.raw.gross ? esc(t('err.number')) : '') + '</p>' +
           '</label>' +
           '<div class="field"><span class="field-label">' + esc(t('salary.taxclass')) + '</span>' +
             '<div class="segmented" id="stklGroup">' + stklButtons + '</div>' +
@@ -419,8 +432,8 @@
           '<div class="field row"><div><span class="field-label">' + esc(t('salary.kids')) + '</span><p class="hint">' + esc(t('salary.kidsHint')) + '</p></div>' +
             '<div class="stepper"><button type="button" id="kidsMinus" aria-label="−">−</button><span id="kidsValue">' + (Number(S.salary.kids) || 0) + '</span><button type="button" id="kidsPlus" aria-label="+">+</button></div></div>' +
           '<label class="field"><span class="field-label">' + esc(t('salary.zusatz')) + '</span>' +
-            '<div class="money-input small"><input data-num id="zusatz" type="text" inputmode="decimal" value="' + ival(S.salary.zusatz) + '"><span class="suffix">%</span></div>' +
-            '<p class="hint fielderr" id="zusatzErr" hidden></p>' +
+            '<div class="money-input small"><input data-num id="zusatz" type="text" inputmode="decimal" value="' + esc(S.raw.zusatz || ival(S.salary.zusatz)) + '"><span class="suffix">%</span></div>' +
+            '<p class="hint fielderr" id="zusatzErr"' + (S.raw.zusatz ? '' : ' hidden') + '>' + (S.raw.zusatz ? esc(t('err.number')) : '') + '</p>' +
             '<p class="hint">' + esc(t('salary.zusatzHint')) + '</p></label>' +
         '</div>' +
 
@@ -445,6 +458,7 @@
 
     paintSalary();
     bindSalary();
+    if (badInput()) blankSalary();
   }
 
   function breakdownRows() {
@@ -525,7 +539,29 @@
     }
   }
 
+  // While a field holds text that cannot be read, nothing on this screen may
+  // show a figure derived from it. The field keeps what was typed.
+  function badInput() { return !!(S.raw && (S.raw.gross || S.raw.zusatz)); }
+
+  function blankSalary() {
+    var set = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+    set('netHero', '\u2014');
+    set('netSub', '');
+    set('dedHero', '\u2014');
+    set('pctHero', '\u2014');
+    set('netTotal', '\u2014');
+    var ul = document.getElementById('breakdown');
+    if (ul) Array.prototype.forEach.call(ul.querySelectorAll('.amt'), function (a) { a.textContent = '\u2014'; });
+    var trail = document.getElementById('trail');
+    if (trail) Array.prototype.forEach.call(trail.querySelectorAll('li > span:last-child'), function (x) { x.textContent = '\u2014'; });
+    var note = document.getElementById('stripNote');
+    if (note) note.textContent = '';
+    var warnCard = document.getElementById('warnCard');
+    if (warnCard) warnCard.hidden = true;
+  }
+
   function updateNumbers() {
+    if (badInput()) { blankSalary(); return; }
     var r = result();
     var set = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
     set('netHero', num(r.monthly.net));
@@ -548,19 +584,19 @@
     if (gross) gross.addEventListener('input', function () {
       var raw = String(gross.value || '').trim();
       var v = core.parseNum(raw);
-      if (raw === '') { S.salary.gross = 0; fieldErr('grossErr', ''); }
-      else if (!isFinite(v)) { fieldErr('grossErr', t('err.number')); }
-      else { S.salary.gross = Math.max(0, v); fieldErr('grossErr', ''); }
+      if (raw === '') { S.salary.gross = 0; S.raw.gross = ''; fieldErr('grossErr', ''); }
+      else if (!isFinite(v)) { S.raw.gross = raw; fieldErr('grossErr', t('err.number')); }
+      else { S.salary.gross = Math.max(0, v); S.raw.gross = ''; fieldErr('grossErr', ''); }
       updateNumbers(); save();
     });
     var zusatz = document.getElementById('zusatz');
     if (zusatz) zusatz.addEventListener('input', function () {
       var raw = String(zusatz.value || '').trim();
       var v = core.parseNum(raw);
-      if (raw === '') { S.salary.zusatz = 0; fieldErr('zusatzErr', ''); }
-      else if (!isFinite(v)) { fieldErr('zusatzErr', t('err.number')); }
-      else if (v < 0 || v > 10) { fieldErr('zusatzErr', t('err.percent')); }
-      else { S.salary.zusatz = v; fieldErr('zusatzErr', ''); }
+      if (raw === '') { S.salary.zusatz = 0; S.raw.zusatz = ''; fieldErr('zusatzErr', ''); }
+      else if (!isFinite(v)) { S.raw.zusatz = raw; fieldErr('zusatzErr', t('err.number')); }
+      else if (v < 0 || v > 10) { S.raw.zusatz = raw; fieldErr('zusatzErr', t('err.percent')); }
+      else { S.salary.zusatz = v; S.raw.zusatz = ''; fieldErr('zusatzErr', ''); }
       updateNumbers(); save();
     });
     var group = document.getElementById('stklGroup');
@@ -1004,18 +1040,32 @@
     if (startEl && hint) startEl.addEventListener('change', function () {
       hint.textContent = T2.dateLabel(S.lang, startEl.value || todayKey());
     });
+    var monthsEl = document.getElementById('ctMonths');
+    var noticeEl = document.getElementById('ctNotice');
+    function checkTerm(el, errId, key) {
+      if (!el) return true;
+      var raw = String(el.value || '').trim();
+      var ok = raw === '' || isFinite(core.parseNum(raw));
+      S.raw[key] = ok ? '' : raw;
+      fieldErr(errId, ok ? '' : t('err.number'));
+      return ok;
+    }
+    if (monthsEl) monthsEl.addEventListener('input', function () { checkTerm(monthsEl, 'ctMonthsErr', 'ctMonths'); save(); });
+    if (noticeEl) noticeEl.addEventListener('input', function () { checkTerm(noticeEl, 'ctNoticeErr', 'ctNotice'); save(); });
+
     add.addEventListener('click', function () {
+      if (!checkTerm(monthsEl, 'ctMonthsErr', 'ctMonths') || !checkTerm(noticeEl, 'ctNoticeErr', 'ctNotice')) { save(); return; }
       var name = (document.getElementById('ctName').value || '').trim().slice(0, 40);
       var start = document.getElementById('ctStart').value || todayKey();
-      var months = core.parseNum(document.getElementById('ctMonths').value);
-      var notice = core.parseNum(document.getElementById('ctNotice').value);
-      if (!isFinite(months)) months = 0;
-      if (!isFinite(notice)) notice = 0;
-      months = Math.max(0, Math.round(months));
-      notice = Math.max(0, Math.round(notice));
+      var mRaw = String((monthsEl && monthsEl.value) || '').trim();
+      var nRaw = String((noticeEl && noticeEl.value) || '').trim();
+      var months = mRaw === '' ? 0 : Math.max(0, Math.round(core.parseNum(mRaw)));
+      var notice = nRaw === '' ? 0 : Math.max(0, Math.round(core.parseNum(nRaw)));
       var auto = document.getElementById('ctAuto').checked;
       S.ct = S.ct || [];
-      S.ct.push({ id: 'c' + Date.now(), name: name || '-', start: start, months: months, notice: notice, auto: auto });
+      if (!name) name = t('ct.defaultName') + ' ' + (S.ct.length + 1);
+      S.ct.push({ id: 'c' + Date.now(), name: name, start: start, months: months, notice: notice, auto: auto });
+      S.raw.ctMonths = ''; S.raw.ctNotice = '';
       save(); render();
     });
   }
