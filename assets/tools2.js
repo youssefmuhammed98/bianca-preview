@@ -137,7 +137,7 @@
       '<h4 class="txgroup">' + esc(t(lang, 'groupNav')) + '</h4>' + core +
       '<h4 class="txgroup">' + esc(t(lang, 'groupTools')) + '</h4>' + tools +
       '<h4 class="txgroup">' + esc(t(lang, 'groupLaw')) + '</h4>' + law +
-      '<button class="btn ghost" data-go="' + (ctx.state.tab || 'salary') + '" style="margin:14px 0 24px">' +
+      '<button class="btn ghost" data-go="__close" style="margin:14px 0 24px">' +
         esc(t(lang, 'close')) + '</button>' +
       '</section>';
   }

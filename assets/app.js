@@ -298,9 +298,20 @@
   ];
   var T2 = window.AUSKOMMEN_T2UI;
 
+  // The menu is a screen of its own, so it has to give back the one it covered.
+  // The previous screen lives in this closure, never in S, so save() cannot write it.
+  var prevTab = null;
+  function openMenu() {
+    if (S.tab !== 'menu') { prevTab = S.tab; S.tab = 'menu'; }
+  }
+  function closeMenu() {
+    S.tab = (prevTab && prevTab !== 'menu') ? prevTab : 'salary';
+    prevTab = null;
+  }
+
   var menuBtn = document.getElementById('menuBtn');
   if (menuBtn) menuBtn.addEventListener('click', function () {
-    S.tab = (S.tab === 'menu') ? 'salary' : 'menu';
+    if (S.tab === 'menu') closeMenu(); else openMenu();
     render();
   });
 
@@ -1061,7 +1072,11 @@
     var ov = ev.target.closest('[data-ov]');
     if (ov) { S.overview = ov.dataset.ov; render(); return; }
     var go = ev.target.closest('[data-go]');
-    if (go) { S.tab = go.dataset.go; render(); return; }
+    if (go) {
+      if (go.dataset.go === '__close') closeMenu();
+      else { S.tab = go.dataset.go; prevTab = null; }
+      render(); return;
+    }
     var del = ev.target.closest('[data-del]');
     if (del) {
       S.entries = S.entries.filter(function (e) { return e.id !== del.dataset.del; });
