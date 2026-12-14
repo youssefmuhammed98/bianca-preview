@@ -645,3 +645,22 @@ html[dir="rtl"] .nb-key { padding-inline-start: 10px; padding-inline-end: 10px; 
 /* a contract whose deadline has gone by reads as done, not as a warning */
 .ctrow.is-out .ctmain b { color: var(--mute); }
 .ctrow.is-out .ctbadge { background: transparent; color: var(--mute); }
+
+/* inline field error: the text stays, the maths waits until it is fixed */
+.fielderr { color: var(--clay); font-weight: 600; margin-top: 6px; }
+
+/* checkbox: 20 px box, 44 px target, drawn so the look does not change */
+.chk input[type="checkbox"] {
+  appearance: none; -webkit-appearance: none;
+  position: relative; width: 44px; height: 44px; margin: 0; padding: 0;
+  flex: 0 0 auto; border: 0; background: transparent; cursor: pointer;
+}
+.chk input[type="checkbox"]::before {
+  content: ""; position: absolute; inset: 12px; border-radius: 5px;
+  border: 1px solid var(--line); background: var(--paper-2);
+}
+.chk input[type="checkbox"]:checked::before { background: var(--pine); border-color: var(--pine); }
+.chk input[type="checkbox"]:checked::after {
+  content: "\2713"; position: absolute; inset: 12px; display: grid; place-items: center;
+  color: #fff; font-size: 13px; font-weight: 700; line-height: 1;
+}

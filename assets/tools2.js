@@ -15,6 +15,7 @@
     if (p && p[k] !== undefined) return p[k];
     return (I.en && I.en[k]) || k;
   }
+  function fill(s, v) { return String(s).split('{amount}').join(v); }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -203,8 +204,10 @@
       '</div>' +
       '<div class="card">' +
         '<h3>' + esc(t(lang, 'elCalc')) + '</h3>' +
-        '<div class="formula">' + esc(eur(lang, Number(st.net) || 0)) + ' \u00d7 ' + esc(pct(lang, r.rate)) +
-          ' = ' + esc(eur(lang, r.raw)) + '</div>' +
+        '<div class="formula">' + esc(eur(lang, pz(st.net))) + ' \u00d7 ' + esc(pct(lang, r.rate)) +
+          ' = ' + esc(eur(lang, r.raw)) +
+          (r.raw > 1800 ? ', ' + esc(fill(t(lang, 'elCap'), eur(lang, 1800))) : '') +
+          (r.raw < 300 ? ', ' + esc(fill(t(lang, 'elFloor'), eur(lang, 300))) : '') + '</div>' +
         '<p class="hint">' + esc(t(lang, plus ? 'elMinPlus' : 'elMinBase')) + '</p>' +
         '<a class="txsrc" href="https://www.gesetze-im-internet.de/beeg/__2.html" target="_blank" rel="noopener">' + esc(t(lang, 'srcBEEG2')) + '</a> ' +
         '<a class="txsrc" href="https://www.gesetze-im-internet.de/beeg/__4a.html" target="_blank" rel="noopener">' + esc(t(lang, 'srcBEEG4a')) + '</a>' +

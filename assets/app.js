@@ -407,6 +407,7 @@
         '<div class="card">' +
           '<label class="field"><span class="field-label">' + esc(t('salary.gross')) + '</span>' +
             '<div class="money-input"><input data-num id="gross" type="text" inputmode="decimal" value="' + ival(S.salary.gross) + '"><span class="suffix">€</span></div>' +
+            '<p class="hint fielderr" id="grossErr" hidden></p>' +
           '</label>' +
           '<div class="field"><span class="field-label">' + esc(t('salary.taxclass')) + '</span>' +
             '<div class="segmented" id="stklGroup">' + stklButtons + '</div>' +
@@ -419,6 +420,7 @@
             '<div class="stepper"><button type="button" id="kidsMinus" aria-label="−">−</button><span id="kidsValue">' + (Number(S.salary.kids) || 0) + '</span><button type="button" id="kidsPlus" aria-label="+">+</button></div></div>' +
           '<label class="field"><span class="field-label">' + esc(t('salary.zusatz')) + '</span>' +
             '<div class="money-input small"><input data-num id="zusatz" type="text" inputmode="decimal" value="' + ival(S.salary.zusatz) + '"><span class="suffix">%</span></div>' +
+            '<p class="hint fielderr" id="zusatzErr" hidden></p>' +
             '<p class="hint">' + esc(t('salary.zusatzHint')) + '</p></label>' +
         '</div>' +
 
@@ -534,15 +536,31 @@
     paintSalary();
   }
 
+  function fieldErr(id, msg) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = msg || '';
+    el.hidden = !msg;
+  }
+
   function bindSalary() {
     var gross = document.getElementById('gross');
     if (gross) gross.addEventListener('input', function () {
-      S.salary.gross = Math.max(0, core.num0(gross.value));
+      var raw = String(gross.value || '').trim();
+      var v = core.parseNum(raw);
+      if (raw === '') { S.salary.gross = 0; fieldErr('grossErr', ''); }
+      else if (!isFinite(v)) { fieldErr('grossErr', t('err.number')); }
+      else { S.salary.gross = Math.max(0, v); fieldErr('grossErr', ''); }
       updateNumbers(); save();
     });
     var zusatz = document.getElementById('zusatz');
     if (zusatz) zusatz.addEventListener('input', function () {
-      S.salary.zusatz = Math.max(0, Math.min(10, core.num0(zusatz.value)));
+      var raw = String(zusatz.value || '').trim();
+      var v = core.parseNum(raw);
+      if (raw === '') { S.salary.zusatz = 0; fieldErr('zusatzErr', ''); }
+      else if (!isFinite(v)) { fieldErr('zusatzErr', t('err.number')); }
+      else if (v < 0 || v > 10) { fieldErr('zusatzErr', t('err.percent')); }
+      else { S.salary.zusatz = v; fieldErr('zusatzErr', ''); }
       updateNumbers(); save();
     });
     var group = document.getElementById('stklGroup');
