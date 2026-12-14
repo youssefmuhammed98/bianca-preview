@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bianca — Gehalt, Ausgaben, Überblick 2026</title>
+<meta name="theme-color" content="#0d3b3f">
+<meta name="description" content="Bianca: German gross-to-net salary, monthly expenses, yearly overview. Arabic, English and German. Works offline.">
+<!-- Every path is relative so the app works at a domain root and under /repo-name/ alike. -->
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./assets/icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="./assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wordmark">
+    <span id="brandMark" aria-hidden="true"></span>
+    <div>
+      <h1 class="name" id="appName">Bianca</h1>
+      <span class="sub" id="appTag">Gut auskommen</span>
+    </div>
+  </div>
+  <button class="menubtn" id="menuBtn" type="button" aria-label="Menu"><span></span><span></span><span></span></button>
+</header>
+
+<main id="app"></main>
+
+<nav class="tabbar" id="tabbar" role="tablist" aria-label="Sections"></nav>
+
+<script src="./assets/core.js"></script>
+<script src="./assets/lang-ar.js"></script>
+<script src="./assets/lang-en.js"></script>
+<script src="./assets/lang-de.js"></script>
+<script src="./assets/modules.js"></script>
+<script src="./assets/tax-data.js"></script>
+<script src="./assets/tax-i18n.js"></script>
+<script src="./assets/tax.js"></script>
+<script src="./assets/lang-tools.js"></script>
+<script src="./assets/tools2.js"></script>
+<script src="./assets/app.js"></script>
+</body>
+</html>
